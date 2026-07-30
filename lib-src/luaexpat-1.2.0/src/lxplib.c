@@ -69,7 +69,7 @@ static void lxpclose (lua_State *L, lxp_userdata *xpu) {
 #if defined(LUAJIT_VERSION) && LUAJIT_VERSION > 20 
   luaL_unref(L, LUA_REGISTRYINDEX, xpu->tableref);
 #else
-  lua_unref(L, xpu->tableref);
+  luaL_unref(L, LUA_REGISTRYINDEX, xpu->tableref);
 #endif
   xpu->tableref = LUA_REFNIL;
   if (xpu->parser)
@@ -232,7 +232,7 @@ static int f_ExternaEntity (XML_Parser p, const char *context,
 #if defined(LUAJIT_VERSION) && LUAJIT_VERSION > 20
   lua_rawgeti(L, LUA_REGISTRYINDEX, xpu->tableref);
 #else
-  lua_getref(L, xpu->tableref);  /* child uses the same table of its father */
+  lua_rawgeti(L, LUA_REGISTRYINDEX, xpu->tableref);  /* child uses the same table of its father */
 #endif
   child->tableref = luaL_ref(L, LUA_REGISTRYINDEX);
   lua_pushstring(L, base);
@@ -460,7 +460,7 @@ static int parse_aux (lua_State *L, lxp_userdata *xpu, const char *s,
 #if defined(LUAJIT_VERSION) && LUAJIT_VERSION > 20
   lua_rawgeti(L, LUA_REGISTRYINDEX, xpu->tableref);
 #else
-  lua_getref(L, xpu->tableref);  /* to be used by handlers */
+  lua_rawgeti(L, LUA_REGISTRYINDEX, xpu->tableref);  /* to be used by handlers */
 #endif
   status = XML_Parse(xpu->parser, s, (int)len, s == NULL);
   if (xpu->state == XPSstring) dischargestring(xpu);
@@ -532,7 +532,7 @@ static int lxp_stop (lua_State *L) {
 #if defined(LUAJIT_VERSION) && LUAJIT_VERSION > 20
 static const struct luaL_Reg lxp_meths[] = {
 #else
-static const struct luaL_reg lxp_meths[] = {
+static const struct luaL_Reg lxp_meths[] = {
 #endif
   {"parse", lxp_parse},
   {"close", lxp_close},
@@ -549,7 +549,7 @@ static const struct luaL_reg lxp_meths[] = {
 #if defined(LUAJIT_VERSION) && LUAJIT_VERSION > 20
 static const struct luaL_Reg lxp_funcs[] = {
 #else
-static const struct luaL_reg lxp_funcs[] = {
+static const struct luaL_Reg lxp_funcs[] = {
 #endif
   {"new", lxp_make_parser},
   {NULL, NULL}
